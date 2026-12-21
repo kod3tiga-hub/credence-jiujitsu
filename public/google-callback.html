@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Signing in… · Credence Jiu Jitsu</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0a0a0a; color: #d4d4d4; }
+      body { display: grid; place-items: center; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; padding: 0 16px; }
+    </style>
+  </head>
+  <body>
+    <p id="status">Signing you in…</p>
+    <script>
+      // Google's sign-in popup returns here (src/lib/googleIdentity.ts, GOOGLE_CALLBACK_PATH) with
+      // the ID token in the URL fragment. Hand it to the page that opened the popup, then close —
+      // or, for a same-window sign-in, back to the page that left.
+      // Two paths, because Google may cut window.opener (Cross-Origin-Opener-Policy); both stay on
+      // this origin. The type and channel name must equal GOOGLE_MESSAGE_TYPE / GOOGLE_CHANNEL.
+      (function () {
+        var params = new URLSearchParams(window.location.hash.slice(1));
+        var message = {
+          type: "credence:google-sign-in",
+          idToken: params.get("id_token"),
+          state: params.get("state"),
+          error: params.get("error"),
+        };
+        // The token must not stay in the address bar or the history.
+        window.history.replaceState(null, "", window.location.pathname);
+
+        // Same-window sign-in (the app opened from the Home Screen icon): no popup, no
+        // opener. The app parked the request in this tab's sessionStorage; when the state matches,
+        // leave the answer there and go back to the page that asked. Keys must equal
+        // GOOGLE_SAME_WINDOW_PENDING_KEY / GOOGLE_SAME_WINDOW_RESULT_KEY.
+        try {
+          var pending = JSON.parse(sessionStorage.getItem("credence-google-same-window") || "null");
+          if (pending && pending.state && pending.state === message.state) {
+            sessionStorage.removeItem("credence-google-same-window");
+            sessionStorage.setItem("credence-google-same-window-result", JSON.stringify({
+              idToken: message.idToken,
+              rawNonce: pending.rawNonce,
+              error: message.error,
+            }));
+            var back = typeof pending.returnTo === "string" && pending.returnTo.charAt(0) === "/" && pending.returnTo.charAt(1) !== "/" && pending.returnTo.charAt(1) !== "\\"
+              ? pending.returnTo
+              : "/auth";
+            window.location.replace(back);
+            return;
+          }
+        } catch (e) {}
+
+        try { new BroadcastChannel("credence-google-sign-in").postMessage(message); } catch (e) {}
+        try { if (window.opener) window.opener.postMessage(message, window.location.origin); } catch (e) {}
+        setTimeout(function () { window.close(); }, 100);
+        setTimeout(function () {
+          document.getElementById("status").textContent = "You can close this window and go back to Credence.";
+        }, 1500);
+      })();
+    </script>
+  </body>
+</html>

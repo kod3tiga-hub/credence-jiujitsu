@@ -1,0 +1,1343 @@
+@font-face {
+  font-family: 'Eurostile';
+  src: url('/fonts/Eurostile-Medium.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Eurostile';
+  src: url('/fonts/Eurostile-Demi.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Eurostile';
+  src: url('/fonts/Eurostile-Bold.woff2') format('woff2');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Eurostile';
+  src: url('/fonts/Eurostile-Oblique.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Eurostile';
+  src: url('/fonts/Eurostile-BoldOblique.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 100%;
+
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 0 0% 7%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 4%;
+
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 65%;
+
+    --accent: 138 18% 62%;
+    /* The accent darkened for TEXT on a light surface (white, the pale sage bands, the grey
+       bg-muted/30 sections of the light pages): 5.9:1 on white, 3.2:1 on that grey, where
+       --accent is 2.4:1 and 1.3:1. Fills, borders and dark pages keep --accent. */
+    --accent-ink: 138 18% 36%;
+    --accent-foreground: 0 0% 4%;
+
+    /* Coach portal identity - a coach is a different actor from a member, so the
+       coach surfaces carry their own accent. */
+    --coach: 213 79% 66%;
+    --coach-foreground: 0 0% 4%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Status tones - colour = who has to act next (src/lib/statusTone.ts).
+        */
+    --status-success: 142 69% 58%;
+    --status-warning: 43 96% 56%;
+    --status-info: 198 93% 60%;
+    --status-error: 0 91% 71%;
+    --status-neutral: 0 0% 65%;
+
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 138 18% 62%;
+
+    --radius: 0.25rem;
+
+    /* Custom tokens */
+    --sage: 138 18% 62%;
+    --sage-dark: 138 18% 45%;
+    --charcoal: 0 0% 12%;
+    --deep-black: 0 0% 4%;
+    /* Homepage "dark band" sections (Community, Location) - one shared neutral so the
+       contrasting bands stay in sync. */
+    --dark-band: 0 0% 10%;
+
+    /* Gradients */
+    --gradient-dark: linear-gradient(180deg, hsl(0 0% 4%) 0%, hsl(0 0% 8%) 100%);
+    --gradient-sage: linear-gradient(135deg, hsl(138 18% 62%) 0%, hsl(138 18% 45%) 100%);
+    --gradient-overlay: linear-gradient(180deg, hsla(0, 0%, 0%, 0.7) 0%, hsla(0, 0%, 0%, 0.5) 100%);
+
+    /* Shadows */
+    --shadow-card: 0 4px 20px hsla(0, 0%, 0%, 0.3);
+    --shadow-glow: 0 0 30px hsla(138, 18%, 62%, 0.2);
+
+    /* Transitions */
+    --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --sidebar-background: 0 0% 4%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 138 18% 62%;
+    --sidebar-primary-foreground: 0 0% 4%;
+    --sidebar-accent: 0 0% 12%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 138 18% 62%;
+  }
+
+  .dark {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 100%;
+  }
+
+  /*
+   * Public pages: white page canvas, but cards/surfaces stay dark. The page reuses
+   * `text-foreground` both on the canvas and inside cards, so we keep CANVAS tokens light
+   * here, then re-declare the inherited tokens back to their DARK values inside any dark
+   * surface (rule below). Custom properties inherit, so text inside a card renders like the
+   * dark theme, while text sitting directly on the white canvas stays dark.
+   */
+  .theme-light {
+    /* Canvas (white) */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 8%;
+    --muted-foreground: 0 0% 38%;
+    --primary: 0 0% 8%;
+    --primary-foreground: 0 0% 100%;
+    --border: 0 0% 86%;
+    --input: 0 0% 86%;
+
+    /* Status tones, darkened for the white canvas (STATUS_TONE_HSL.light) */
+    --status-success: 142 72% 29%;
+    --status-warning: 26 90% 37%;
+    --status-info: 201 96% 32%;
+    --status-error: 0 74% 42%;
+    --status-neutral: 0 0% 38%;
+
+    /* Surfaces stay dark (same values as :root) */
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 7%;
+    --popover-foreground: 0 0% 100%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 15%;
+
+    --accent: 138 18% 62%;
+    --accent-foreground: 0 0% 4%;
+
+    /* Coach portal identity - a coach is a different actor from a member, so the
+       coach surfaces carry their own accent. */
+    --coach: 213 79% 66%;
+    --coach-foreground: 0 0% 4%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --ring: 138 18% 62%;
+  }
+
+  /* Inside an OPAQUE dark surface, restore dark-theme tokens so card contents
+     (text, borders, default buttons) look like the dark theme.
+     Uses `~=` (whitespace-token match) so it matches the exact token `bg-card`
+     but NOT translucent variants like `bg-card/40` - those render light over the
+     white canvas and must keep the canvas's dark text instead of forced white. */
+  .theme-light :is(
+    [class~="bg-card"],
+    [class~="bg-secondary"],
+    [class~="bg-popover"],
+    [class~="bg-muted"]
+  ) {
+    --foreground: 0 0% 100%;
+    --muted-foreground: 0 0% 65%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 4%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --status-success: 142 69% 58%;
+    --status-warning: 43 96% 56%;
+    --status-info: 198 93% 60%;
+    --status-error: 0 91% 71%;
+    --status-neutral: 0 0% 65%;
+    /* Re-declare `color` (not just the variable) so BARE text with no text-*
+       class - e.g. price digits like `1.600.000` - inherits the card's light
+       foreground instead of the dark canvas color it would otherwise inherit
+       from a `text-foreground` wrapper. Classed text (text-muted-foreground,
+       text-accent, …) still overrides this locally. */
+    color: hsl(var(--foreground));
+  }
+
+  /* Translucent CARD surfaces (bg-card/30 … bg-card/60) over the white canvas
+     otherwise render as washed-out gray (they're deliberately excluded from the
+     opaque rule above). Promote them to a clean white fill with a BOLD dark
+     outline (the dark-card color, hsl(0 0% 7%)). Scoped to bg-card/* on purpose:
+     full-width section backgrounds use bg-secondary/30 or bg-muted/30, so they
+     stay untouched. Text tokens are pinned dark for contrast on the white fill. */
+  .theme-light :is(
+    [class~="bg-card/30"],
+    [class~="bg-card/40"],
+    [class~="bg-card/50"],
+    [class~="bg-card/60"]
+  ) {
+    background-color: #ffffff !important;
+    border-color: hsl(0 0% 7%) !important;
+    border-width: 2px !important;
+    --foreground: 0 0% 8%;
+    --muted-foreground: 0 0% 38%;
+    --status-success: 142 72% 29%;
+    --status-warning: 26 90% 37%;
+    --status-info: 201 96% 32%;
+    --status-error: 0 74% 42%;
+    --status-neutral: 0 0% 38%;
+    /* Match the opaque rule: pin `color` so bare text stays dark on the white
+       fill (covers a white card nested inside a dark card). */
+    color: hsl(var(--foreground));
+  }
+
+  /* Pills/chips inside those white cards (bg-background/40) - give them a thin
+     dark outline so they read as crisp outlined chips, not washed gray. */
+  .theme-light [class~="bg-background/40"] {
+    background-color: #ffffff !important;
+    border-color: hsl(0 0% 7%) !important;
+  }
+}
+
+/* Keep the footer dark on white-canvas (theme-light) pages. The footer uses a
+   translucent bg-secondary/30 that would show the white page through as light
+   gray, so force an opaque dark backdrop. Unlayered so it beats the Tailwind
+   utility's background-color. The footer's `bg-secondary/30` is NOT matched by
+   the `~=` surface rule, so restore its dark-theme tokens here too. */
+.theme-light footer {
+  background-color: hsl(0 0% 6%);
+  --foreground: 0 0% 100%;
+  --muted-foreground: 0 0% 65%;
+  --border: 0 0% 20%;
+  --primary: 0 0% 100%;
+  --primary-foreground: 0 0% 4%;
+}
+
+/* A dark band inside a white-canvas (theme-light) page - the shared closing CTA band
+   (`PageCtaBand`). It paints with `bg-background` and `from-background` gradients, so
+   the canvas tokens have to be dark again inside it, or the band turns white. */
+.theme-dark {
+  --background: 0 0% 4%;
+  --foreground: 0 0% 100%;
+  --muted-foreground: 0 0% 65%;
+  --primary: 0 0% 100%;
+  --primary-foreground: 0 0% 4%;
+  --border: 0 0% 20%;
+  --input: 0 0% 20%;
+  --status-success: 142 69% 58%;
+  --status-warning: 43 96% 56%;
+  --status-info: 198 93% 60%;
+  --status-error: 0 91% 71%;
+  --status-neutral: 0 0% 65%;
+  color: hsl(var(--foreground));
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Eurostile', 'Barlow', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-wide;
+    font-family: 'Eurostile', 'Saira Condensed', 'Barlow', sans-serif;
+  }
+}
+
+@layer utilities {
+  .text-gradient-sage {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(138 18% 62%) 0%, hsl(138 18% 75%) 100%);
+  }
+
+  .border-sage {
+    border-color: hsl(var(--sage));
+  }
+
+  .bg-sage {
+    background-color: hsl(var(--sage));
+  }
+
+  .text-sage {
+    color: hsl(var(--sage));
+  }
+
+  .hover-sage-glow:hover {
+    box-shadow: 0 0 20px hsla(138, 18%, 62%, 0.3);
+  }
+
+  .sage-underline {
+    position: relative;
+  }
+
+  .sage-underline::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: hsl(var(--sage));
+    transition: width var(--transition-smooth);
+  }
+
+  .sage-underline:hover::after {
+    width: 100%;
+  }
+
+  .grid-pattern {
+    background-image:
+      linear-gradient(to right, hsla(0, 0%, 100%, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, hsla(0, 0%, 100%, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* Technical high-contrast monochrome look - see #bw-technical in index.html */
+  .bw-technical {
+    filter: url("#bw-technical");
+  }
+
+  /* Same look, but reveals full color on hover of a Tailwind `group` parent.
+     Owns a smooth transform transition so the card zoom feels gentle. */
+  .bw-technical-hover {
+    filter: url("#bw-technical");
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .group:hover .bw-technical-hover {
+    filter: none;
+  }
+
+  /* Soft monochrome - plain greyscale with a slight lift, no crushed blacks,
+     sharpen or grain. The homepage coach cards use it. The hover behaves exactly like
+     `bw-technical-hover`: the colour snaps back and only the transform
+     transitions - do not add a filter transition, it changes the zoom's feel. */
+  .bw-soft {
+    filter: grayscale(1) contrast(0.96) brightness(1.06);
+  }
+
+  .bw-soft-hover {
+    filter: grayscale(1) contrast(0.96) brightness(1.06);
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .group:hover .bw-soft-hover {
+    filter: none;
+  }
+}
+
+@layer components {
+  /* Rich text from the shared editor (RichText.tsx). Size and body colour
+     come from the container; headings and bold take --foreground, so the block reads on dark
+     pages and inside .theme-light. Bullets are an accent dot. */
+  .rich-text {
+    @apply space-y-4 whitespace-normal break-words;
+  }
+  .rich-text h2 {
+    @apply pt-2 font-display text-lg font-black uppercase leading-tight tracking-wide text-foreground;
+  }
+  .rich-text h3 {
+    @apply pt-2 font-display text-sm font-black uppercase tracking-[0.12em] text-foreground;
+  }
+  .rich-text strong {
+    @apply font-bold text-foreground;
+  }
+  .rich-text a {
+    @apply text-accent underline underline-offset-2 hover:text-accent/80;
+  }
+  .rich-text ul,
+  .rich-text ol {
+    @apply space-y-2;
+  }
+  .rich-text ul > li {
+    @apply relative pl-[1.125rem];
+  }
+  .rich-text ul > li::before {
+    content: "";
+    @apply absolute left-0 top-[0.6em] h-1.5 w-1.5 rounded-full bg-accent;
+  }
+  /* Member Policy cards: a check mark instead of the dot. */
+  .rich-text-checks ul {
+    @apply space-y-2.5;
+  }
+  .rich-text-checks ul > li {
+    @apply pl-[1.625rem];
+  }
+  .rich-text-checks ul > li::before {
+    @apply top-0.5 h-4 w-4 rounded-none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .rich-text ol {
+    @apply list-decimal pl-5;
+  }
+  .rich-text ol > li::marker {
+    @apply font-bold text-accent;
+  }
+  .rich-text li > p + p {
+    @apply mt-2;
+  }
+  .rich-text blockquote {
+    @apply border-l-2 border-accent pl-4 italic text-foreground/80;
+  }
+  .rich-text img {
+    @apply h-auto w-full rounded-xl;
+  }
+
+  /* Mobile baseline is deliberately shorter than the md step - 80px of dead space
+     between phone-width sections read as the page being empty rather than airy. */
+  .section-padding {
+    @apply py-14 md:py-24 lg:py-32;
+  }
+
+  /* Compact tier for content-dense preview sections (timetable, class/gallery
+     grids, testimonial cards) - keeps them tighter than the statement sections
+     while still sharing one rhythm instead of ad-hoc per-section padding. */
+  .section-padding-compact {
+    @apply py-10 md:py-16;
+  }
+
+  /* One container utility, two names: `.container-custom` and `.section-container` share
+     a single rule so the width/gutter spec can't drift. Prefer `.container-custom` for new code. */
+  .container-custom,
+  .section-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: clamp(1.25rem, 7.5vw, 6.875rem);
+    padding-right: clamp(1.25rem, 7.5vw, 6.875rem);
+  }
+
+  /* Canonical homepage section heading (the h2 spec of Schedule/Classes/Coaches/FAQ), so
+     sections do not re-declare it. Pair with a `.text-accent` child span for the two-tone
+     heading. */
+  .section-heading {
+    @apply font-display font-black uppercase;
+    font-size: clamp(42px, 6vw, 76px);
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+  }
+
+  .hero-nav-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: clamp(1.25rem, 7.5vw, 6.875rem);
+    padding-right: clamp(1.25rem, 7.5vw, 6.875rem);
+  }
+
+  /* The text column has to hold a headline that clamps up to 128px. An even 1fr/1fr
+     split only leaves room for that past ~1400px wide; narrower, CREDENCE would run out of
+     its column and over the photo. The text side keeps the larger share until the viewport
+     is wide enough for a true half. */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: center;
+    width: 100%;
+  }
+
+  @media (min-width: 1280px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+  }
+
+  .hero-text-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* Grid items floor at min-content; without this the headline widens the column
+       instead of the column constraining the headline. */
+    min-width: 0;
+  }
+
+  .hero-text-col h1 {
+    max-width: 600px;
+  }
+
+  .hero-outline-text {
+    color: transparent;
+    -webkit-text-stroke: 2px hsl(var(--foreground));
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-title-1 {
+    font-family: 'Eurostile', 'Saira Condensed', 'Barlow', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    font-style: italic;
+    display: inline-block;
+    margin-bottom: 0.12em;
+    transform: translateY(-0.08em);
+  }
+
+  .hero-title-2 {
+    font-family: 'Kalam', 'Courier New', monospace;
+    font-size: 0.38em;
+    letter-spacing: 0.08em;
+    text-transform: none;
+    display: inline-block;
+    margin-top: -0.2em;
+    margin-bottom: -0.18em;
+    transform: translateX(0.6em);
+    color: hsl(var(--muted-foreground));
+    -webkit-text-fill-color: hsl(var(--muted-foreground));
+  }
+
+  .hero-title-3 {
+    font-size: 0.8em;
+    color: hsl(var(--accent));
+    -webkit-text-fill-color: hsl(var(--accent));
+    font-family: 'Eurostile', 'Saira Condensed', 'Barlow', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .hero-cta-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-cta-shimmer::after {
+    content: "";
+    position: absolute;
+    top: -120%;
+    left: -40%;
+    width: 60%;
+    height: 260%;
+    background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.55) 45%, transparent 100%);
+    transform: translateX(-160%) skewX(-20deg);
+    animation: hero-shimmer 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .hero-cta-shimmer:hover::after,
+  .hero-cta-shimmer:focus-visible::after {
+    animation-duration: 1.1s;
+  }
+
+  @keyframes hero-shimmer {
+    0% {
+      transform: translateX(-160%) skewX(-20deg);
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    30% {
+      transform: translateX(220%) skewX(-20deg);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(220%) skewX(-20deg);
+      opacity: 0;
+    }
+  }
+
+  .homepage-light-section {
+    background-color: #ffffff;
+    color: #0b0b0b;
+  }
+
+  .homepage-light-section .text-foreground,
+  .homepage-light-section .text-white {
+    color: #0b0b0b !important;
+    -webkit-text-fill-color: #0b0b0b;
+  }
+
+  /* Escape hatch: text that sits on a DARK card inside a light section must
+     stay white, otherwise the light-section override above turns it dark and
+     it blends into the card. Apply to card-internal text (coach name, "View"
+     labels, etc.). Declared after the override so it wins on equal specificity. */
+  .homepage-light-section .card-white-text {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  .homepage-light-section .card-soft-white {
+    color: rgba(255, 255, 255, 0.72) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+  }
+
+  .homepage-light-section .text-foreground\/70 {
+    color: rgba(11, 11, 11, 0.7) !important;
+    -webkit-text-fill-color: rgba(11, 11, 11, 0.7);
+  }
+
+  .homepage-light-section .text-muted-foreground,
+  .homepage-light-section .text-muted-foreground\/80 {
+    color: rgba(11, 11, 11, 0.62) !important;
+    -webkit-text-fill-color: rgba(11, 11, 11, 0.62);
+  }
+
+  .homepage-light-section .border-border,
+  .homepage-light-section .border-border\/40,
+  .homepage-light-section .border-border\/50,
+  .homepage-light-section .border-border\/60,
+  .homepage-light-section .border-border\/70 {
+    border-color: rgba(11, 11, 11, 0.14) !important;
+  }
+
+  .homepage-light-section .pricing-white-text {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  .homepage-light-section .pricing-soft-white {
+    color: rgba(255, 255, 255, 0.7) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.7) !important;
+  }
+
+  .homepage-light-section .faq-white-text {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  .homepage-light-section .faq-soft-white,
+  .homepage-light-section .faq-soft-white * {
+    color: rgba(255, 255, 255, 0.72) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.72) !important;
+  }
+
+  /* Unscoped fallbacks so the shared FAQExplorer's dark accordion cards keep
+     white text outside the homepage too (e.g. inside .theme-light), where the
+     homepage-scoped rules above don't apply. Lower specificity than the scoped
+     rules, so the homepage still wins where both could match. */
+  .faq-white-text {
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+  }
+
+  .faq-soft-white,
+  .faq-soft-white * {
+    color: rgba(255, 255, 255, 0.72);
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.72);
+  }
+
+  /* Two columns need ~1024px to be worth having: at tablet width half the container is
+     narrower than the headline, so the hero reads as one column and the photo sits
+     behind it full-bleed, the same as on a phone. */
+  @media (max-width: 1023px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* The nowrap keeps line 3 on one line beside the wide hero grid; at phone width
+       the section clips overflow, so a long CMS phrase would simply be cut off. */
+    .hero-title-3 {
+      white-space: normal;
+    }
+  }
+}
+
+/* Auth page animations - all wrapped in no-preference to respect reduced-motion */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pan-left-right {
+    0%, 100% {
+      transform: scale(1.15) translateX(-3%);
+    }
+    50% {
+      transform: scale(1.15) translateX(3%);
+    }
+  }
+
+  .animate-pan {
+    animation: pan-left-right 12s ease-in-out infinite;
+  }
+
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-slide-up {
+    animation: slide-up 0.5s ease-out forwards;
+  }
+
+  @keyframes scroll-indicator {
+    0%, 100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(10px);
+      opacity: 0.5;
+    }
+  }
+
+  .animate-scroll-indicator {
+    animation: scroll-indicator 2s ease-in-out infinite;
+  }
+}
+
+.animate-slide-up {
+  opacity: 0;
+}
+
+/* The mobile page picker (Header.tsx) is a full-screen blur inside the fixed header
+   wrapper (z-50). The floating WhatsApp CTA in App.tsx is a SIBLING of that wrapper at
+   z-[70], so it would float over the blur. Header stamps this attribute while the
+   picker is open.
+   The scroll scrubber (ScrollProgressIndicator, z-[60]) is a full-height 24px strip on
+   the right edge - with the page locked it does nothing, and it would swallow taps on
+   the right side of the nav rows (exactly where the submenu chevrons sit). */
+html[data-mobile-nav="open"] [aria-label="Chat via WhatsApp"],
+html[data-mobile-nav="open"] [role="scrollbar"][aria-label="Page scroll"] {
+  display: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/*  Sage scrollbars (Admin System Design) 
+   Every internal scroll container in the app - admin tables, dialog bodies,
+   portal cards, the horizontal table wrappers - uses the sage thumb on a
+   transparent track instead of the browser's default grey bar. Radix portals
+   its dialogs/popovers to <body>, so this is scoped app-wide rather than to
+   the admin shell. `html` keeps its own hidden bar (see @layer base above),
+   and `.scrollbar-hide` still wins because it is more specific than `*`. */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--sage) / 0.4);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--sage) / 0.7);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--sage) / 0.4) transparent;
+}
+
+html,
+.scrollbar-hide {
+  scrollbar-width: none;
+}
+
+/*  Dialogs keep a gutter on a phone 
+   The shadcn Dialog/AlertDialog primitive is `w-full max-w-lg`, so on a phone it
+   renders edge to edge. The primitives themselves are off-limits, and
+   there is no variant for this, so the gutter is applied here. The selector is the
+   `fixed left-[50%]` centring combo that only those two primitives use - a Popover
+   or Dropdown (also role="dialog" when modal) is positioned by Radix's popper
+   wrapper and never carries it. */
+@media (max-width: 639px) {
+  [role="dialog"].fixed.left-\[50\%\],
+  [role="alertdialog"].fixed.left-\[50\%\] {
+    max-width: calc(100vw - 1.5rem);
+  }
+}
+
+/* Opt-in utility for a scroller that needs it stated explicitly
+   (kept so the documented `scrollbar-sage` class keeps working). */
+.scrollbar-sage {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--sage) / 0.4) transparent;
+}
+
+.scrollbar-sage::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-sage::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--sage) / 0.4);
+  border-radius: 9999px;
+}
+
+/* The homepage fade starts at 1%, not 0. Chrome never
+   counts text first painted at opacity 0 as painted, so with 0 PageSpeed saw no hero until the app
+   redrew the page; 1% looks the same on the dark canvas and lets the prerendered hero count at the
+   first paint. Keep it above 0. */
+@keyframes fadeIn {
+  from {
+    opacity: 0.01;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out forwards;
+  animation-delay: 0.15s;
+  opacity: 0.01;
+}
+
+/* Changing homepage section from the announcement bar (scrollToSection.ts): the content fades
+   out, the page is put just above the section while it is transparent, then it fades back in
+   while gliding onto the section. Header and bar stay. */
+[data-homepage-main] {
+  transition: opacity 420ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+html[data-section-jump] [data-homepage-main] {
+  opacity: 0;
+  transition-duration: 180ms;
+  transition-timing-function: ease-in;
+}
+
+@keyframes testimonials-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes testimonials-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-testimonials-left {
+  animation: testimonials-left 38s linear infinite;
+}
+
+.animate-testimonials-right {
+  animation: testimonials-right 42s linear infinite;
+}
+
+.testimonials-marquee-row:hover .testimonials-marquee-track {
+  animation-play-state: paused;
+}
+
+/* The prerendered header is the 1440px desktop bar (scripts/prerender.mjs marks it
+   data-static-header). Below `lg`, until React swaps in the real mobile bar, place its
+   logo exactly where the mobile full bar puts it (Header.tsx: absolute, left -17px,
+   64px tall) and hide the desktop nav/LOGIN - otherwise the logo sits ~140px to the
+   right (the CMS nudge) for the first second and then jumps. */
+@media (max-width: 1023px) {
+  header[data-static-header] [data-header-part="nav"],
+  header[data-static-header] [data-header-part="actions"] {
+    visibility: hidden;
+  }
+  header[data-static-header] [data-header-part="logo"] {
+    position: absolute;
+    top: 50%;
+    left: -17px;
+    width: fit-content !important;
+    transform: translateY(-50%) !important;
+  }
+  header[data-static-header] [data-header-part="logo"] img {
+    height: 64px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .animate-testimonials-left,
+  .animate-testimonials-right {
+    animation-duration: 28s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-testimonials-left,
+  .animate-testimonials-right {
+    animation: none;
+  }
+
+  .testimonials-marquee-row:hover .testimonials-marquee-track {
+    animation-play-state: running;
+  }
+
+  /* Entrance animations: collapse to 0.001ms so forwards-fill lands instantly at final state */
+  .animate-hero-hit,
+  .animate-hero-cta-pop,
+  .animate-hero-flash-zoom,
+  .animate-hero-spotlight,
+  .animate-fade-in,
+  .animate-fade-in-left,
+  .animate-fade-in-right,
+  .animate-slide-up,
+  .animate-scale-in {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  /* CSS fadeIn class uses opacity:0 as base + delay - make instantly visible */
+  .animate-fadeIn {
+    animation: none;
+    opacity: 1;
+  }
+
+  /* Infinite animations - disable */
+  .animate-float,
+  .animate-pulse-slow,
+  .animate-sb-pulse {
+    animation: none;
+  }
+}
+
+.cjj-login-btn {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #fff;
+  border-radius: 0.625rem;
+  padding: 10px 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color 0.3s ease, color 0.3s ease, opacity 0.2s ease;
+}
+
+.cjj-login-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: hsl(var(--sage));
+  opacity: 0;
+  transform: translateX(calc(-100% - 2px));
+  transition:
+    opacity 0.15s ease,
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cjj-login-btn:hover::before,
+.cjj-login-btn:focus-visible::before,
+.cjj-login-btn.cjj-login-btn--active::before {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.cjj-login-btn:hover,
+.cjj-login-btn:focus-visible {
+  border-color: hsl(var(--sage));
+}
+
+.cjj-login-btn:hover .cjj-login-btn__text,
+.cjj-login-btn:hover .cjj-login-btn__icon,
+.cjj-login-btn:focus-visible .cjj-login-btn__text,
+.cjj-login-btn:focus-visible .cjj-login-btn__icon,
+.cjj-login-btn.cjj-login-btn--active .cjj-login-btn__text,
+.cjj-login-btn.cjj-login-btn--active .cjj-login-btn__icon {
+  color: hsl(var(--background));
+}
+
+.cjj-login-btn__text,
+.cjj-login-btn__icon {
+  position: relative;
+  z-index: 1;
+  transition: color 0.3s ease;
+}
+
+.cjj-login-btn__icon svg {
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.cjj-login-btn:hover .cjj-login-btn__icon svg {
+  transform: translateX(3px);
+}
+
+.cjj-login-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.cjj-login-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cjj-login-btn.cjj-login-btn--active {
+  background: hsl(var(--accent));
+  color: hsl(var(--background));
+  border-color: hsl(var(--accent));
+}
+
+.cjj-login-btn__spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1.5px solid hsl(var(--background) / 0.3);
+  border-top-color: hsl(var(--background));
+  animation: cjj-spin 0.7s linear infinite;
+}
+
+@keyframes cjj-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* Member + coach portal motion. Buttons carry
+   data-tier="primary|secondary|ghost". Press feedback lands within 120 ms; most transitions take
+   220 ms and settle with a small overshoot. Reduced motion turns every movement into a 100 ms fade.
+   Motion tokens - mirrored in src/lib/portalMotion.ts. Entering = --pt-out, leaving = --pt-in
+   (shorter), moving = --pt-inout, a release that settles = --pt-over. --pt-celebrate is for
+   milestones only. */
+.portal {
+  --pt-press: 120ms;
+  --pt-fast: 150ms;
+  --pt-base: 220ms;
+  --pt-slow: 400ms;
+  --pt-celebrate: 900ms;
+  --pt-out: cubic-bezier(.2, 0, 0, 1);
+  --pt-in: cubic-bezier(.4, 0, 1, 1);
+  --pt-inout: cubic-bezier(.4, 0, .2, 1);
+  --pt-over: cubic-bezier(.34, 1.3, .64, 1);
+  font-variant-numeric: tabular-nums;
+}
+.portal button,
+.portal a[href],
+.portal [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--pt-base) var(--pt-over),
+    scale var(--pt-base) var(--pt-over),
+    filter var(--pt-fast) var(--pt-out),
+    box-shadow var(--pt-fast) var(--pt-out),
+    background-color var(--pt-base) var(--pt-out),
+    border-color var(--pt-base) var(--pt-out),
+    color var(--pt-base) var(--pt-out),
+    opacity var(--pt-fast) var(--pt-out);
+}
+.portal button:focus-visible,
+.portal a:focus-visible {
+  outline: 2px solid #8db097;
+  outline-offset: 2px;
+}
+.portal [data-tier="primary"]:active:not(:disabled) {
+  transform: scale(.96);
+  filter: brightness(1.08);
+  transition-duration: var(--pt-press);
+  transition-timing-function: var(--pt-out);
+}
+@media (hover: hover) {
+  .portal [data-tier="primary"]:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+  }
+  .portal [data-tier="secondary"]:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .04);
+  }
+}
+.portal [data-tier="secondary"]:active:not(:disabled) {
+  box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .08);
+  filter: brightness(1.2);
+  transition-duration: var(--pt-press);
+}
+.portal [data-tier="ghost"] > * {
+  transition: opacity var(--pt-fast) var(--pt-out);
+}
+.portal [data-tier="ghost"]:active:not(:disabled) > * {
+  opacity: .5;
+  transition-duration: var(--pt-press);
+}
+/* Press feedback on every other tappable (rows, chips, day cells, tabs, calendar days, links):
+   a quick dip that springs back on release (the transition above, --pt-over). The CSS `scale`
+   property composes with any transform the element already has instead of replacing it.
+   Full-width rows dip less - 3 % of a 390 px row is a visible lurch. The design's three tiers
+   keep their own feedback. */
+.portal :is(button, a[href], [role="button"]):not([data-tier]):not(:disabled):not([aria-disabled="true"]):active {
+  scale: .97;
+  transition-duration: var(--pt-press);
+  transition-timing-function: var(--pt-out);
+}
+.portal :is(button, a[href], [role="button"]):is(.w-full, .flex-1):not([data-tier]):not(:disabled):not([aria-disabled="true"]):active {
+  scale: .985;
+}
+/* DrawnCheck (PortalMotion.tsx): the check strokes itself in; with a ring, the circle draws
+   first and the check follows. 450 ms in all, then it rests fully drawn. */
+@keyframes portalDraw { to { stroke-dashoffset: 0; } }
+.portal-drawn-check path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: portalDraw 280ms var(--pt-out) 60ms forwards; }
+.portal-drawn-check-ring.portal-drawn-check circle { stroke-dasharray: 100; stroke-dashoffset: 100; animation: portalDraw 300ms var(--pt-out) forwards; }
+.portal-drawn-check-ring.portal-drawn-check path { animation-delay: 200ms; }
+/* The success state that carries the check: pops in once. */
+@keyframes portalSuccessIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.portal-success-in { animation: portalSuccessIn var(--pt-base) var(--pt-over); }
+/* A status chip inside a success state lands just after the check. */
+.portal-chip-pop { animation: portalSuccessIn var(--pt-base) var(--pt-over) 280ms backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .portal-drawn-check path, .portal-drawn-check circle { animation: none !important; stroke-dashoffset: 0 !important; }
+  .portal-success-in, .portal-chip-pop { animation: portalFadeIn 100ms linear; }
+}
+/* Milestone celebration (Milestones.tsx): a light sweep across the belt, and the newest
+   stripe lands with a small overshoot. Once each; reduced motion skips both. */
+@keyframes portalBeltSheen { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+.portal-belt-sheen { animation: portalBeltSheen 900ms var(--pt-inout) 250ms both; }
+@keyframes portalStripeIn { 0% { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: none; } }
+.portal-stripe-new { animation: portalStripeIn 420ms var(--pt-over) 380ms backwards; }
+@media (prefers-reduced-motion: reduce) { .portal-belt-sheen, .portal-stripe-new { animation: none; } }
+/* A filter panel opening: settles down into place. */
+@keyframes portalReveal { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.portal-reveal { animation: portalReveal var(--pt-base) var(--pt-out); }
+/* A list whose contents were swapped (another day, another filter): the new rows rise in, the
+   first six 30 ms apart, the rest together - never longer than 400 ms in all. */
+@keyframes portalRise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.portal-stagger > * { animation: portalRise var(--pt-base) var(--pt-out) backwards; }
+.portal-stagger > :nth-child(2) { animation-delay: 30ms; }
+.portal-stagger > :nth-child(3) { animation-delay: 60ms; }
+.portal-stagger > :nth-child(4) { animation-delay: 90ms; }
+.portal-stagger > :nth-child(5) { animation-delay: 120ms; }
+.portal-stagger > :nth-child(6) { animation-delay: 150ms; }
+.portal-stagger > :nth-child(n+7) { animation-delay: 180ms; }
+/* The date picker's month follows the arrow that was pressed. */
+@keyframes portalMonthNext { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes portalMonthPrev { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+.portal-month-next { animation: portalMonthNext var(--pt-fast) var(--pt-out); }
+.portal-month-prev { animation: portalMonthPrev var(--pt-fast) var(--pt-out); }
+@media (prefers-reduced-motion: reduce) {
+  .portal-reveal, .portal-stagger > *, .portal-month-next, .portal-month-prev { animation: portalFadeIn 100ms linear backwards !important; animation-delay: 0ms !important; }
+}
+/* A bar or stripe cell that fills from the left once, when it first renders (Progress). */
+@keyframes portalFillX { from { transform: scaleX(0); } }
+.portal-fill-x { transform-origin: left center; animation: portalFillX 380ms var(--pt-out) backwards; }
+@media (prefers-reduced-motion: reduce) { .portal-fill-x { animation: none; } }
+/* Small arrivals: the unread dot, a banner from the top, a photo, a phone dialog. */
+@keyframes portalDotIn { from { transform: scale(0); } }
+.portal-dot-in { animation: portalDotIn var(--pt-base) var(--pt-over) backwards; }
+@keyframes portalDropIn { from { opacity: 0; transform: translateY(-12px); } }
+.portal-drop-in { animation: portalDropIn var(--pt-base) var(--pt-out) backwards; }
+.portal-fade-in { animation: portalFadeIn var(--pt-base) var(--pt-out) backwards; }
+.portal-dialog-in { animation: portalDialogIn var(--pt-base) var(--pt-out) backwards; }
+/* ExitFade (PortalMotion.tsx): an overlay that just closed fades out, taking no clicks. The
+   date picker plays the same exit itself before it tells its page to close it. */
+.portal-leaving > * { animation: portalFadeOut var(--pt-fast) var(--pt-in) forwards; pointer-events: none; }
+.portal-panel-out { animation: portalDialogOut var(--pt-fast) var(--pt-in) forwards; }
+.portal-backdrop-out { animation: portalOverlayOut var(--pt-fast) var(--pt-in) forwards; }
+/* A status chip whose value just changed (coach session card): lands with a small pop, no delay. */
+.portal-status-in { animation: portalSuccessIn var(--pt-base) var(--pt-over) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .portal-dot-in, .portal-drop-in, .portal-dialog-in, .portal-status-in { animation: portalFadeIn 100ms linear backwards; }
+  .portal .portal-due-icon { animation: none; }
+}
+/* A bottom sheet is open (BottomSheet sets data-portal-sheets on <html>): the portal's
+   toasts drop in at the top instead of covering the sheet's buttons. Phone only - the
+   desktop toasts sit bottom-right, clear of everything. */
+@media (max-width: 1023px) {
+  html[data-portal-sheets] .portal-toast-viewport {
+    top: calc(12px + env(safe-area-inset-top));
+    bottom: auto;
+  }
+}
+/* Long-press on the Profile tab: the ring fills over the hold (150 ms grace + 350 ms = the
+   500 ms long-press). Linear on purpose - it shows elapsed time, not motion. */
+@keyframes portalHoldRing { to { stroke-dashoffset: 0; } }
+.portal .portal-hold-ring {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: portalHoldRing 350ms linear 150ms forwards;
+}
+@media (prefers-reduced-motion: reduce) { .portal .portal-hold-ring { animation: none; stroke-dashoffset: 0; opacity: 0; } }
+@keyframes portalRipple {
+  from { transform: translate(-50%, -50%) scale(0); opacity: .3; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+/* The mobile home carousel hides its scrollbar. */
+.portal .portal-noscroll { scrollbar-width: none; }
+.portal .portal-noscroll::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .portal button,
+  .portal button > * {
+    transition: opacity 100ms linear !important;
+  }
+  .portal [data-tier]:active:not(:disabled),
+  .portal [data-tier]:hover:not(:disabled) {
+    transform: none !important;
+  }
+  /* No movement: a press dims instead. */
+  .portal :is(button, a[href], [role="button"]):not(:disabled):active {
+    scale: none !important;
+    opacity: .7;
+  }
+}
+/* Dialog motion (PortalDialog, PortalSheetDialog). Radix keeps a closing dialog mounted until
+   its `data-state="closed"` animation ends, so the exit plays. The panels are centred with
+   `inset-0 m-auto h-fit`, never a translate - these keyframes own `transform`, and a
+   translate-centred panel would sit off centre for the whole entry. */
+@keyframes portalOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes portalOverlayOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes portalDialogIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes portalDialogOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(4px) scale(.98); } }
+@keyframes portalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes portalFadeOut { from { opacity: 1; } to { opacity: 0; } }
+.portal-overlay[data-state="open"] { animation: portalOverlayIn var(--pt-base) var(--pt-out); }
+.portal-overlay[data-state="closed"] { animation: portalOverlayOut var(--pt-fast) var(--pt-in) forwards; }
+.portal-dialog[data-state="open"] { animation: portalDialogIn var(--pt-base) var(--pt-out); }
+.portal-dialog[data-state="closed"] { animation: portalDialogOut var(--pt-fast) var(--pt-in) forwards; pointer-events: none; }
+/* PortalFullSheet (a long phone form): rises in, fades out. */
+@keyframes portalFullSheetIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.portal-fullsheet[data-state="open"] { animation: portalFullSheetIn var(--pt-base) var(--pt-out); }
+.portal-fullsheet[data-state="closed"] { animation: portalFadeOut var(--pt-fast) var(--pt-in) forwards; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .portal-overlay[data-state="open"], .portal-dialog[data-state="open"], .portal-fullsheet[data-state="open"] { animation: portalFadeIn 100ms linear; }
+  .portal-overlay[data-state="closed"], .portal-dialog[data-state="closed"], .portal-fullsheet[data-state="closed"] { animation: portalFadeOut 100ms linear forwards; }
+}
+
+/* Page transitions on the phone: RouteMotion (PortalMotion.tsx) animates the wrapper with the
+   Web Animations API - forward from the right, Back from the left, tab ↔ tab a crossfade. */
+/* Whatever the wrapper first shows (a page, or its loading skeleton and then the page) fades
+   in briefly, so the skeleton → content swap does not snap. `.portal` raises it above the
+   page root's own `animate-portal-in` utility, so a page never slides in twice. */
+.portal [data-route-motion] > * { animation: portalFadeIn var(--pt-fast) var(--pt-out) backwards; }
+
+@keyframes portalPop { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.portal .portal-pop { animation: portalPop 200ms cubic-bezier(.34, 1.3, .64, 1); }
+@media (prefers-reduced-motion: reduce) { .portal .portal-pop { animation: none; } }
+
+/* Member sign-up (src/pages/Register.tsx): a step slides in from the side it was reached from -
+   forward from the right, Back from the left. Inputs never animate. Reduced motion: a 100 ms fade. */
+@keyframes regStepFwd { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes regStepBack { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.portal .reg-step-fwd { animation: regStepFwd var(--pt-base) var(--pt-out); }
+.portal .reg-step-back { animation: regStepBack var(--pt-base) var(--pt-out); }
+@media (prefers-reduced-motion: reduce) {
+  .portal .reg-step-fwd, .portal .reg-step-back { animation: portalFadeIn 100ms linear; }
+}
+
+/* BeltLoader (src/components/portal/BeltLoader.tsx): a stripe lands when its task finishes -
+   a quick overshoot from nothing, transform + opacity only. */
+@keyframes beltStripeIn { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: none; } }
+.belt-stripe-in { transform-box: fill-box; transform-origin: center; animation: beltStripeIn 280ms cubic-bezier(.34, 1.3, .64, 1) both; }
+
+/* Sign-up success sequence (RegisterFinish): each element rises in at its own delay (`--d`);
+   `.reg-intro-done` (a tap, a revisit, a refresh) shows the resting state at once. */
+@keyframes regRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes regBeltIn {
+  0% { opacity: 0; transform: translateY(36px) scale(.72); }
+  55% { opacity: 1; transform: translateY(-3px) scale(1.035); }
+  80% { transform: translateY(1px) scale(.995); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes regPhotoZoom { from { transform: scale(1); } to { transform: scale(1.04); } }
+.reg-rise { animation: regRise 320ms cubic-bezier(.2, 0, 0, 1) both; animation-delay: var(--d, 0ms); }
+.reg-belt-in { animation: regBeltIn 760ms cubic-bezier(.2, 0, 0, 1) both; animation-delay: var(--d, 0ms); }
+.reg-photo-zoom { transform-origin: center; animation: regPhotoZoom 8s linear both; }
+.reg-intro-done .reg-rise, .reg-intro-done .reg-belt-in { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .belt-stripe-in { animation: portalFadeIn 100ms linear both; }
+  .reg-rise, .reg-belt-in { animation: portalFadeIn 100ms linear both; animation-delay: 0ms; }
+  .reg-photo-zoom { animation: none; }
+}
+
+/*  Admin page tabs (src/components/admin/AdminPageTabs.tsx) 
+   One sliding accent indicator for the open tab; a thin grey preview line on a hovered closed
+   tab. Plain CSS because a bracketed Tailwind timing (a 260 ms duration class) compiles to nothing here.
+   Colours are tokens only. */
+.admin-tab-indicator {
+  transition:
+    transform 260ms cubic-bezier(.4, 0, .2, 1),
+    width 260ms cubic-bezier(.4, 0, .2, 1);
+}
+/* The first placement (and any placement while the row was hidden) jumps, never slides from 0. */
+.admin-tab-indicator[data-ready="false"] { transition: none; }
+.admin-tab-label,
+.admin-tab-count { transition: color 150ms ease; }
+.admin-tab-preview {
+  opacity: 0;
+  transform: scaleX(.6);
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+.admin-tab[aria-selected="false"]:hover .admin-tab-preview { opacity: .5; transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .admin-tab-indicator,
+  .admin-tab-label,
+  .admin-tab-count,
+  .admin-tab-preview { transition: none; }
+}

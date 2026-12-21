@@ -1,0 +1,5 @@
+# Shell scripts must keep LF on Windows checkouts (core.autocrlf=true), or bash stops on the carriage return.
+*.sh text eol=lf
+# SQL too: a migration pushed from a Windows checkout otherwise stores a carriage return in every
+# function body.
+*.sql text eol=lf

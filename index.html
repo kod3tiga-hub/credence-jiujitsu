@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="dns-prefetch" href="%VITE_SUPABASE_URL%" />
+    <!-- No `crossorigin`: the early Supabase requests are images (the homepage hero, the header
+         logo), fetched in no-cors mode, and a crossorigin preconnect opens a socket they cannot use.
+        The API fetches come later and open their own connection. -->
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" />
+    <link rel="preload" href="/fonts/Eurostile-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Eurostile-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Demi is on every page's first screen too: preloaded so it is not found late through the
+         stylesheet, where it would hold the first paint. -->
+    <link rel="preload" href="/fonts/Eurostile-Demi.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The homepage headline (bold italic), preloaded so the headline's font is there at the
+         first paint. -->
+    <link rel="preload" href="/fonts/Eurostile-BoldOblique.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Every text renders in the self-hosted Eurostile (src/index.css @font-face); no Google Fonts
+         stylesheet is loaded. -->
+
+    <!-- Favicon. Google only picks up a site icon from a <link rel="icon"> in the home page's head. The mark is pure WHITE on a charcoal DISC, transparent outside it, so it reads in a browser tab and on Google's white results: icon-{48,96,192,512}.png + favicon.ico (square and a multiple of 48, as Google requires). apple-touch-icon.png is the same mark on a full-bleed charcoal SQUARE with wider padding - iOS fills transparency with black and applies its own rounded mask. -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!--
+      Installable app: on iPhone, web push only works once the site is
+      added to the Home Screen. Opened from the icon it runs full screen: "black" keeps the status
+      bar solid and the page below it, so nothing sits under the notch; viewport-fit=cover above is
+      what makes env(safe-area-inset-bottom) non-zero, which the portal tab bars pad with.
+    -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Credence" />
+
+    <title>Credence Jiu Jitsu | BJJ School in Kelapa Gading, Jakarta</title>
+    <meta
+      name="description"
+      content="Credence Jiu Jitsu (Credence Jiujitsu) is a Brazilian Jiu-Jitsu academy in Kelapa Gading, Jakarta Utara. Adults Gi, Adults No-Gi, Kids BJJ and Open Mat classes — disciplined yet welcoming. Train with purpose, build confidence, and grow with the team."
+    />
+    <meta name="author" content="Credence Jiu Jitsu" />
+    <meta
+      name="keywords"
+      content="Credence Jiu-Jitsu, Credence Jiujitsu, Credence Jiu Jitsu, Credence BJJ, BJJ Jakarta, jiu jitsu Kelapa Gading, Brazilian Jiu-Jitsu Jakarta Utara, gym BJJ Jakarta, kids BJJ Jakarta, no-gi grappling Jakarta"
+    />
+
+    <meta property="og:site_name" content="Credence Jiu Jitsu" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Credence Jiu Jitsu | BJJ School in Kelapa Gading, Jakarta" />
+    <meta property="og:description" content="A disciplined yet welcoming Brazilian Jiu-Jitsu academy in Kelapa Gading, Jakarta Utara. Adults Gi, No-Gi, Kids BJJ and Open Mat." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.credencejiujitsu.com/" />
+    <meta property="og:image" content="https://www.credencejiujitsu.com/og-image.png" />
+    <meta property="og:image:width" content="666" />
+    <meta property="og:image:height" content="375" />
+    <meta property="og:image:alt" content="Credence Jiu Jitsu — Brazilian Jiu-Jitsu Academy" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Credence Jiu Jitsu | BJJ School in Kelapa Gading, Jakarta" />
+    <meta name="twitter:description" content="A disciplined yet welcoming Brazilian Jiu-Jitsu academy in Kelapa Gading, Jakarta Utara. Adults Gi, No-Gi, Kids BJJ and Open Mat." />
+    <meta name="twitter:image" content="https://www.credencejiujitsu.com/og-image.png" />
+
+    <!--
+      Static entity graph. This is the ONLY copy a crawler that does not execute JavaScript ever
+      sees, so it carries the full business identity: name variants people actually type
+      ("Credence Jiujitsu"), the address, and the sameAs profiles that already rank for the brand.
+
+      GlobalStructuredData.tsx emits the SAME @id (…/#organization) at runtime with the live CMS
+      address / phone / opening hours. Two nodes sharing an @id merge, so the runtime copy refreshes
+      this one rather than competing with it - keep the two @ids identical.
+    -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": ["Organization", "LocalBusiness", "SportsActivityLocation", "MartialArtsSchool"],
+          "@id": "https://www.credencejiujitsu.com/#organization",
+          "name": "Credence Jiu Jitsu",
+          "alternateName": ["Credence Jiujitsu", "Credence Jiu-Jitsu", "Credence BJJ", "Credence Jiu Jitsu Academy", "Credence Jiu-Jitsu Academy"],
+          "description": "A disciplined yet welcoming Brazilian Jiu-Jitsu academy in Kelapa Gading, Jakarta Utara. Train with purpose, build confidence, and grow with the team. Offering Adults Gi, Adults No-Gi, Kids BJJ, and Open Mat classes.",
+          "url": "https://www.credencejiujitsu.com",
+          "logo": "https://www.credencejiujitsu.com/og-image.png",
+          "image": "https://www.credencejiujitsu.com/og-image.png",
+          "sport": "Brazilian Jiu-Jitsu",
+          "telephone": "+62 813-9977-7680",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Jl. Boulevard Bukit Gading Raya No.A9-12",
+            "addressLocality": "Kelapa Gading Barat",
+            "addressRegion": "Jakarta Utara",
+            "postalCode": "14240",
+            "addressCountry": "ID"
+          },
+          "areaServed": ["Kelapa Gading", "Jakarta Utara", "Jakarta"],
+          "hasMap": "https://share.google/tIivMMH5o5XbA8zS8",
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+              "opens": "07:00",
+              "closes": "22:00"
+            }
+          ],
+          "sameAs": [
+            "https://www.instagram.com/credencejiujitsu/",
+            "https://smoothcomp.com/en/club/82476"
+          ],
+          "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "BJJ Class Programs",
+            "itemListElement": [
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Course",
+                  "name": "Adults Gi",
+                  "description": "Traditional Brazilian Jiu-Jitsu with gi (kimono) for adults.",
+                  "provider": { "@id": "https://www.credencejiujitsu.com/#organization" }
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Course",
+                  "name": "Adults No-Gi",
+                  "description": "Brazilian Jiu-Jitsu without gi for adults — great for MMA and self-defense.",
+                  "provider": { "@id": "https://www.credencejiujitsu.com/#organization" }
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Course",
+                  "name": "Kids BJJ",
+                  "description": "Brazilian Jiu-Jitsu program tailored for children — builds discipline, confidence, and self-defense skills.",
+                  "provider": { "@id": "https://www.credencejiujitsu.com/#organization" }
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Course",
+                  "name": "Open Mat",
+                  "description": "Free sparring session open to all members.",
+                  "provider": { "@id": "https://www.credencejiujitsu.com/#organization" }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.credencejiujitsu.com/#website",
+          "url": "https://www.credencejiujitsu.com",
+          "name": "Credence Jiu Jitsu",
+          "alternateName": "Credence Jiujitsu",
+          "inLanguage": "en",
+          "publisher": { "@id": "https://www.credencejiujitsu.com/#organization" }
+        }
+      ]
+    }
+    </script>
+  </head>
+
+  <body>
+    <!-- Technical high-contrast monochrome filter: tone curve (contrast +40, crushed blacks, pulled highlights) + clarity/sharpen + analog film grain. Applied via the .bw-technical CSS class. -->
+    <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+      <filter id="bw-technical" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <!-- 1. Monochrome -->
+        <feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0 0 0 1 0" result="mono" />
+        <!-- 2. Tone curve: high contrast, crushed blacks, pulled-down highlights -->
+        <feComponentTransfer in="mono" result="toned">
+          <feFuncR type="table" tableValues="0 0.04 0.22 0.5 0.74 0.9" />
+          <feFuncG type="table" tableValues="0 0.04 0.22 0.5 0.74 0.9" />
+          <feFuncB type="table" tableValues="0 0.04 0.22 0.5 0.74 0.9" />
+        </feComponentTransfer>
+        <!-- 3. Clarity / gritty sharpen (brightness-preserving unsharp kernel, sum = 1) -->
+        <feConvolveMatrix in="toned" order="3" preserveAlpha="true" divisor="1" kernelMatrix="0 -0.3 0 -0.3 2.2 -0.3 0 -0.3 0" result="sharp" />
+        <!-- 4. Analog film grain -->
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" stitchTiles="stitch" result="noise" />
+        <feColorMatrix in="noise" type="saturate" values="0" result="grayNoise" />
+        <feComponentTransfer in="grayNoise" result="grain">
+          <feFuncA type="linear" slope="0.12" intercept="0" />
+        </feComponentTransfer>
+        <feComposite in="grain" in2="sharp" operator="in" result="grainClipped" />
+        <feBlend in="grainClipped" in2="sharp" mode="overlay" />
+      </filter>
+    </svg>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

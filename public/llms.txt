@@ -1,0 +1,30 @@
+# Credence Jiu Jitsu
+
+> Credence Jiu Jitsu is a Brazilian Jiu-Jitsu academy in Kelapa Gading, Jakarta Utara, with Adults Gi, Adults No-Gi, Kids BJJ and Open Mat classes.
+
+## Academy
+
+- [Home](https://www.credencejiujitsu.com/): the academy, its classes, coaches, schedule and location
+- [About](https://www.credencejiujitsu.com/about): the academy's story, values and mission
+- [Core values](https://www.credencejiujitsu.com/core-values): the principles every member trains by
+- [Coaches](https://www.credencejiujitsu.com/coaches): the coaching team
+- [Location](https://www.credencejiujitsu.com/locations): address, training hours and facilities
+- [Testimonials](https://www.credencejiujitsu.com/testimonials): what members say about training here
+- [Gallery](https://www.credencejiujitsu.com/gallery): photos from training sessions, competitions and events
+- [News & events](https://www.credencejiujitsu.com/news): upcoming events, tournament results and academy stories
+
+## Training
+
+- [Schedule](https://www.credencejiujitsu.com/schedule): the weekly timetable of Adults Gi, No-Gi, Kids BJJ and Open Mat classes
+- [Pricing](https://www.credencejiujitsu.com/pricing): membership plans for adults and kids
+- [Member policy](https://www.credencejiujitsu.com/member-policy): membership, billing, attendance, mat etiquette, hygiene, safety and cancellation rules
+- [Merch](https://www.credencejiujitsu.com/merch): official academy merchandise and training gear
+- [Work with us](https://www.credencejiujitsu.com/work-with-us): partnerships, events, content, merch and athlete sponsorship
+
+## Policies
+
+- [Terms of service](https://www.credencejiujitsu.com/terms)
+- [Privacy policy](https://www.credencejiujitsu.com/privacy)
+- [Refund policy](https://www.credencejiujitsu.com/refund-policy)
+- [Cookie policy](https://www.credencejiujitsu.com/cookie-policy)
+- [Community guidelines](https://www.credencejiujitsu.com/community-guidelines)
