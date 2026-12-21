@@ -2,7 +2,7 @@
 
 Website Credence Jiu Jitsu: halaman publik, portal member dan coach, serta halaman Admin.
 
-**Teknologi:** React 18, TypeScript, Vite, Tailwind CSS, dan Supabase (database, login, penyimpanan file, fungsi server).
+**Stack:** React 18, TypeScript, Vite, Tailwind CSS, dan Supabase (database, login, penyimpanan file, fungsi server).
 
 ## Menjalankan di laptop
 
