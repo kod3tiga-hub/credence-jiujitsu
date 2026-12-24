@@ -1,0 +1,855 @@
+import { PAGE_TOUR_ID, type GuideStep, type PageHelp } from "../adminHelpTypes";
+
+/** Opens the Add Member dialog; the Add Member walkthroughs start with it. */
+const OPEN_ADD_MEMBER: GuideStep = {
+  target: "members-add",
+  title: "Add Member",
+  body: "Click **+ Add Member** at the top right.",
+  action: "click",
+  missing: "Only a full admin sees **+ Add Member**. A sub-admin cannot create member accounts, so ask an admin.",
+};
+
+const MEMBERS_HELP: PageHelp = {
+  path: "/admin/members",
+  slug: "members",
+  title: "Members",
+  section: "DAILY",
+  order: 5,
+  summary: "Find any member, add new ones, record a membership payment and promote belts from one list.",
+  intro:
+    "Hi! This is the **Members** page. Here you find every member, add new members, record their membership payments and promote their belts. What would you like to do?",
+  menu: [PAGE_TOUR_ID, "find-member", "filter-members", "not-ready-to-train", "needs-attention", "add-member", "add-child-member", "update-membership", "promote-belt", "import-legacy", "empty-page"],
+  sourceFiles: [
+    "src/pages/admin/members/MembersList.tsx",
+    "src/components/admin/members/PromoteBeltDialog.tsx",
+    "src/pages/admin/members/MemberImportDialog.tsx",
+    "src/pages/admin/members/StudioSheetImport.tsx",
+    "src/components/admin/members/UnguardedMinorsBanner.tsx",
+    "src/components/admin/family/AddChildDialog.tsx",
+  ],
+  topics: [
+    {
+      id: PAGE_TOUR_ID,
+      question: "What is this page? (quick tour)",
+      answer: [
+        "**Members** (the page title says *UNIFIED MEMBER OPS*) lists every member of the academy: adults with their own login and children added by a guardian.",
+        "From here you search and filter members, open a member's full profile, record a membership payment, promote a belt, and add or import members.",
+        "Coaches and staff accounts are never listed here, because they are not members.",
+      ],
+      guide: [
+        {
+          target: "members-stats",
+          title: "The numbers",
+          body: "Total members, active memberships, and how many members wear each belt. Click a number to see it broken down; double-click it to filter the list.",
+        },
+        {
+          target: "members-export",
+          title: "Download",
+          body: "Downloads the members you see (after your filters) as an Excel file (.xlsx) or a PDF.",
+        },
+        {
+          target: "members-refresh",
+          title: "Refresh",
+          body: "Loads the latest list, for example after someone signed up a minute ago.",
+        },
+        {
+          target: "members-import",
+          title: "Import Legacy Members",
+          body: "Adds many members at once who already trained here before this system went live.",
+          missing: "Only a full admin sees **Import Legacy Members**.",
+        },
+        {
+          target: "members-add-child",
+          title: "Add Child Member",
+          body: "Adds a child under 18 (no login of their own) under their parent's or guardian's account.",
+        },
+        {
+          target: "members-add",
+          title: "Add Member",
+          body: "Registers one new member and creates their login.",
+          missing: "Only a full admin sees **+ Add Member**.",
+        },
+        {
+          target: "members-bulk-promote",
+          title: "Bulk Promote",
+          body: "Promotes every member you ticked to their next belt in one go, on the date you choose. It stays grey until you tick someone.",
+        },
+        {
+          target: "members-filters",
+          title: "Search and filters",
+          body: "Each column has its own filter right above its name: member name, join date, birth date, age group, gender, phone, email, belt, package and membership dates. Filters with no column of their own (joined period, registration, membership status, needs attention, family and the registration answers) sit above the table.",
+        },
+        {
+          target: "members-list",
+          title: "The member list",
+          body: "One row per member. Click a row to open the member's full profile. The buttons on the right of each row record a membership payment or promote the belt.",
+          missing: "No member matches the current filters, so the list is empty.",
+        },
+      ],
+      followUps: ["find-member", "filter-members", "columns"],
+    },
+    {
+      id: "find-member",
+      question: "Find a member",
+      answer: [
+        "Each search box sits right above its column name. You can search by name, phone number or email.",
+        "The list updates while you type. Part of a name or number is enough.",
+      ],
+      steps: [
+        "Type part of the name in **Search name…** above **Member**.",
+        "Or type part of the number above **Phone** (you can leave out the +62).",
+        "Or type part of the address above **Email**.",
+        "Click the member's row to open their profile.",
+      ],
+      guide: [
+        {
+          target: "members-search-name",
+          title: "Search by name",
+          body: "Type part of the member's name.",
+          missing: "The list is still loading. Wait a moment.",
+        },
+        {
+          target: "members-search-phone",
+          title: "Or by phone",
+          body: "Type part of the phone number. Only the digits are compared, so spaces and dashes do not matter.",
+          missing: "The list is still loading. Wait a moment.",
+        },
+        {
+          target: "members-search-email",
+          title: "Or by email",
+          body: "Type part of the email address.",
+          missing: "The list is still loading. Wait a moment.",
+        },
+        {
+          target: "members-list",
+          title: "Open the member",
+          body: "Click the member's row to open their full profile.",
+          action: "click",
+          clickTarget: "members-row",
+          missing: "No member matches what you typed. Check the spelling, or click **Reset** to clear every filter.",
+        },
+      ],
+      followUps: ["open-member", "filter-members", "member-missing"],
+    },
+    {
+      id: "filter-members",
+      question: "Filter the list (belt, package, age, dates…)",
+      answer: [
+        "Every column has its own filter right above its name. Filters that have no column (**Joined period**, **Registration**, **Membership status**, **Needs attention**, **Family**, **Heard about us**, **Registered for**) sit above the table. A filter that is on has a green border.",
+        "The table is wider than the screen: scroll sideways (or Shift + mouse wheel) to reach the columns on the right. It stays readable at any browser zoom.",
+        "- **Belt**: pick a kids or adults belt, then the number of stripes (Black and Coral/Red have no stripes).",
+        "- **Package**: one plan, or **No package** for members without a membership.",
+        "- **Age Group**: Adults, Kids or Unknown age (no birth date). **Gender**: Male or Female.",
+        "- **Membership status** (above the table): **Active**, **Expired** or **No Membership** describe the current membership; **Pending** finds members waiting on a payment — an invoice that is not paid yet (Unpaid, Waiting for Verification, Declined) or a package they asked for that has no invoice yet. A member renewing early is Active and Pending at once.",
+        "- **Family** (above the table): **Child members** shows the children added under a guardian (they have no login), **Guardians** shows the accounts that have at least one child. This is not the same as **Kids** in Age Group: a 16- or 17-year-old is a child member who trains as an adult.",
+        "- **Needs attention** (above the table): only members with something the academy has to do. See *What needs attention?*",
+        "- **Joined** and **Date of birth**: choose how to compare (**=** on that day, **<** before, **>** after, **↔** between two dates), then pick the date in the box next to it.",
+        "- **Start** and **End**: memberships that start on or after (*Starts from…*), or end on or before (*Ends by…*), the date you pick.",
+        "Click **Reset** above the table (it shows how many filters are on) to clear them all.",
+      ],
+      guide: [
+        {
+          target: "members-belt-filter",
+          title: "Belt",
+          body: "Pick a belt, then how many stripes. The small ✕ next to it clears the belt filter.",
+          missing: "The list is still loading. Wait a moment.",
+        },
+        {
+          target: "members-package-filter",
+          title: "Package",
+          body: "Show only members on one plan, or **No package** for members without a membership.",
+          missing: "The list is still loading. Wait a moment.",
+        },
+        {
+          target: "members-age-filter",
+          title: "Age group",
+          body: "Show only adults, only kids, or members without a birth date.",
+          missing: "The list is still loading. Wait a moment.",
+        },
+        {
+          target: "members-family-filter",
+          title: "Family",
+          body: "Show only child members, or only the guardians who have children here.",
+        },
+        {
+          target: "members-joined-filter",
+          title: "Join date",
+          body: "Choose =, <, > or ↔ here, then click the date box next to it and pick the date.",
+          missing: "The list is still loading. Wait a moment.",
+        },
+        {
+          target: "members-reset",
+          title: "Reset",
+          body: "Clears every filter at once. The number shows how many filters are on.",
+          missing: "No filter is on right now, so there is nothing to reset.",
+        },
+      ],
+      followUps: ["legacy", "status-filter", "export"],
+    },
+    {
+      id: "status-filter",
+      question: "Show only active or expired members",
+      answer: [
+        "Set **Membership status** above the table to **Active**, **Expired**, **Pending** (waiting on a payment) or **No Membership**. The status also shows under each member's package. Also useful:",
+        "- The **Start** and **End** dates of an expired membership are shown in **red**.",
+        "- Click the **End** column name to sort by end date, so expired and soon-to-expire memberships come together.",
+        "- Set the **Package** filter to **No package** to see members who never had a membership.",
+        "- Click **ACTIVE MEMBERSHIPS** at the top to see how many active members each package has.",
+        "On a phone, each member card shows a status badge: **Active**, **Expired**, **Pending** or **No Membership**.",
+      ],
+      followUps: ["filter-members", "columns", "update-membership"],
+    },
+    {
+      id: "legacy",
+      question: "What does \"Legacy\" mean?",
+      answer: [
+        "A **Legacy** member trained at the academy before this system went live. Their join date is earlier than the go-live date set in **Site Settings**, so they are not counted as new members in the reports.",
+        "The yellow **Legacy** label appears under the join date. Use **Joined period** above the table (All time / Legacy / New) to show only one group.",
+        "To change it for one member, open their profile, click **Edit Profile** and set **Classification** to Legacy member or New member.",
+      ],
+      guide: [
+        {
+          target: "members-legacy-filter",
+          title: "Legacy filter",
+          body: "Choose **Legacy** to see only members from before the system, or **New** for everyone else.",
+          missing: "The list is still loading. Wait a moment.",
+        },
+      ],
+      followUps: ["filter-members", "import-legacy"],
+    },
+    {
+      id: "columns",
+      question: "What do the columns mean?",
+      answer: [
+        "- **Joined**: the date the member really started training (with a **Legacy** label if before go-live).",
+        "- **Member**: the name, with an amber **!** and a number when something waits on the academy (hover it to read what). A child member shows **Guardian: <name>** underneath (click the name to open the guardian's Family tab), with *Waiting for verification* or *Rejected* while that guardian link is not verified. A guardian shows how many **child members** they have.",
+        "- **DOB** and **Age Group**: birth date, and Adults or Kids with the age.",
+        "- **Phone** and **Email**: partly hidden (for example *08***123*) to protect privacy. Open the member's profile to see them in full.",
+        "- **Area**: where the member lives (from the registration form).",
+        "- **Belt**: belt and stripes. **Package**: the member's latest plan, or *No package*, with its status underneath (Active, Expired or No Membership) and a **Pending** tag when a payment is waiting; the line under it names the package and whether it is Unpaid, Waiting for Verification, Declined or only requested — click it to open that invoice or request on **Payments** (only with access to Payments).",
+        "- **Start** / **End**: the dates of that plan. Red means it has expired.",
+        "Click a column name to sort by it; click again to reverse the order.",
+      ],
+      followUps: ["stats", "status-filter"],
+    },
+    {
+      id: "stats",
+      question: "What do the numbers at the top mean?",
+      answer: [
+        "- **TOTAL MEMBERS**: everyone on this page. Click it to see adults, kids, male and female.",
+        "- **ACTIVE MEMBERSHIPS**: members whose plan is still valid. Click it to see how many are on each package.",
+        "- **NEEDS ATTENTION**: how many members have something waiting on the academy (a guardian link, a package request, a payment to verify). A guardian link shows on the parent and on the child, so both are counted. Double-click it to list those members.",
+        "- **The belt numbers**: how many members wear each belt. Click one to see how many have each number of stripes.",
+        "Click the same number again to close the breakdown. These numbers count all members, not only the ones your filters show.",
+        "**Double-click** a number to show only those members in the list (for example only blue belts, or only kids). The number gets a green outline while its filter is on; double-click it again to clear it. Double-clicking **TOTAL MEMBERS** clears every filter.",
+      ],
+      guide: [
+        {
+          target: "members-stats",
+          title: "Click a number",
+          body: "Click any number to open its breakdown underneath. Double-click it to show only those members in the list.",
+        },
+      ],
+      followUps: ["columns"],
+    },
+    {
+      id: "open-member",
+      question: "Open a member's full profile",
+      answer: ["Click anywhere on a member's row (or the eye icon) to open **Member Detail**, with their profile, memberships, payments, attendance and family. It is a real link: Ctrl-click (or right-click → *Open in new tab*) opens it in a new tab, and **Back** returns to the list."],
+      guide: [
+        {
+          target: "members-list",
+          title: "Click the member",
+          body: "Click the row of the member you want to see.",
+          action: "click",
+          clickTarget: "members-row",
+          missing: "No member matches the current filters. Click **Reset** to clear them.",
+        },
+      ],
+      followUps: ["find-member"],
+    },
+    {
+      id: "add-member",
+      question: "Add a new member",
+      answer: [
+        "**+ Add Member** registers one person and creates their login straight away.",
+        "The **email is required**, so the member can sign in and later use *Forgot password?* themselves. **Joined** is already set to today.",
+        "After you save, the screen shows a **temporary password once**. Copy it and give it to the member.",
+      ],
+      steps: [
+        "Click **+ Add Member**.",
+        "Fill in the name and the member's real email. Phone, gender, birth date, belt and stripes are optional.",
+        "Click **Register Member**.",
+        "Copy the temporary password from *Sign-in details — shown once* and give it to the member.",
+        "Click **Done**.",
+      ],
+      guide: [
+        OPEN_ADD_MEMBER,
+        {
+          target: "members-import-preview",
+          title: "Fill in the member",
+          body: "**Name** and **Email** are required. If something is wrong, a red message appears under the name.",
+        },
+        {
+          target: "members-import-summary",
+          title: "Check it is valid",
+          body: "This line counts the rows that are ready (**valid**) and the rows that still **need fixing**.",
+        },
+        {
+          target: "members-import-submit",
+          title: "Register",
+          body: "Click **Register Member**. It stays grey while the row still needs fixing.",
+          action: "click",
+          commits: true,
+        },
+      ],
+      followUps: ["temp-password", "row-errors", "under-16", "duplicates"],
+    },
+    {
+      id: "temp-password",
+      question: "Where is the new member's password?",
+      answer: [
+        "Right after **Register Member** (or **Import**), the result screen shows *Sign-in details — shown once*: the name, email and **Temporary Password** of every new account.",
+        "The password is not stored anywhere. Copy it with the copy icon (or **Copy all**) before you click **Done**.",
+        "Lost it? Open the member's profile and use **Reset password** to give them a new one. The member can change it later in their Profile.",
+      ],
+      guide: [
+        {
+          target: "members-import-credentials",
+          title: "Sign-in details",
+          body: "Copy each temporary password here before closing.",
+          missing: "This box appears right after you register or import members. Once you click **Done** it is gone; use **Reset password** on the member's profile instead.",
+        },
+        {
+          target: "members-import-done",
+          title: "Done",
+          body: "Click **Done** only after you copied the passwords.",
+          missing: "This button appears on the result screen after you register or import members.",
+        },
+      ],
+      followUps: ["add-member"],
+    },
+    {
+      id: "import-legacy",
+      question: "Import members from before the system",
+      answer: [
+        "**Import Legacy Members** adds many members at once, for example from the old spreadsheet. Put each member's real first training date in **Joined**, so they count as Legacy and not as new members.",
+        "The email is optional here. A member without an email gets an account that cannot sign in, which is fine for a record. To let them sign in later, use **Reset password** on their profile.",
+        "Every new account still gets a temporary password, shown once on the result screen.",
+      ],
+      steps: [
+        "Click **Import Legacy Members**.",
+        "Stay on **Studio Sheet** and click **Template (.xlsx)** to download an example file (or use the Google Form export).",
+        "Fill it in, then click **Upload .xlsx / .csv**.",
+        "Check the preview: a **red** cell is a mistake that leaves the row out, an **amber** cell was fixed automatically.",
+        "Click **Import**, then copy the passwords on the result screen.",
+      ],
+      guide: [
+        {
+          target: "members-import",
+          title: "Import Legacy Members",
+          body: "Click **Import Legacy Members**.",
+          action: "click",
+          missing: "Only a full admin sees **Import Legacy Members**.",
+        },
+        {
+          target: "members-import-sheet-tab",
+          title: "Studio Sheet",
+          body: "**Studio Sheet** reads a spreadsheet. (**Manual Entry** lets you type the rows yourself.)",
+          action: "click",
+        },
+        {
+          target: "members-import-sheet-template",
+          title: "Get the template",
+          body: "Downloads an Excel file with the registration form's columns. Fill in its **Members** sheet; **How to fill** explains each column.",
+        },
+        {
+          target: "members-import-sheet-upload",
+          title: "Upload the file",
+          body: "Pick your .xlsx or .csv file. The columns are recognised by their names.",
+        },
+        {
+          target: "members-import-sheet-preview",
+          title: "Check the rows",
+          body: "This is your file, line by line. A **red** cell is a mistake: that row is left out until you fix it in the file and upload it again. An **amber** cell was fixed automatically (for example an unknown belt becomes White) and the row is still imported. **Marked** shows only the rows with a mark; **Skip** leaves a row out on purpose.",
+          missing: "The preview appears after you upload a file.",
+        },
+        {
+          target: "members-import-sheet-submit",
+          title: "Import",
+          body: "Click **Import**. Only the rows that can be imported are sent.",
+          action: "click",
+          commits: true,
+          missing: "This button appears after you upload a file.",
+        },
+      ],
+      followUps: ["row-errors", "duplicates", "temp-password", "legacy"],
+    },
+    {
+      id: "row-errors",
+      question: "Why does a row say it needs fixing?",
+      answer: [
+        "The red message under the name says what is wrong. The most common ones:",
+        "- *Name is required* / *Name must be 2–100 characters*",
+        "- *Email is required so the member can sign in* (Add Member only)",
+        "- *That email is not valid*, or a placeholder address was typed instead of a real one",
+        "- *Phone number is not valid* (it needs 8 to 15 digits)",
+        "- *Date of birth must be a real date (YYYY-MM-DD), not in the future*",
+        "- *Joined date must use the YYYY-MM-DD format*",
+        "- *Under 18 — add them as a child of their guardian (Members → Add Child Member), not as their own account*",
+        "Rows that need fixing are simply not sent; the others still are.",
+      ],
+      guide: [
+        {
+          target: "members-import-summary",
+          title: "Valid and need fixing",
+          body: "This line shows how many rows are ready and how many still need fixing.",
+          missing: "Open **+ Add Member** or **Import Legacy Members** first.",
+        },
+      ],
+      followUps: ["under-16", "duplicates"],
+    },
+    {
+      id: "under-16",
+      question: "Why can't I add a member under 18?",
+      answer: [
+        "A person needs to be at least 18 to have their own account. The system refuses a younger birth date, here and when someone signs up.",
+        "A child is added under their parent or guardian instead: click **Add Child Member** at the top of this page and choose the guardian, or open the parent's page, click the **Family** tab and use **+ Add child**. The child then appears on this page with *Guardian: <name>* under their name.",
+      ],
+      followUps: ["add-child-member", "child-membership", "add-member"],
+    },
+    {
+      id: "add-child-member",
+      question: "Add a child member",
+      answer: [
+        "A child under 18 has no login of their own. They are added under a parent or guardian, who must already have an account (they signed up, or you added them with **+ Add Member**).",
+        "**Add Child Member** opens the same form as **+ Add child** on the guardian's **Family** tab; here you also choose the guardian. A child you add is **Verified** straight away: you are the one checking the guardian.",
+        "Sub-admins with access to Members can add a child too, because no login is created.",
+      ],
+      steps: [
+        "Click **Add Child Member** at the top right.",
+        "Type the child's full name and date of birth.",
+        "Under **Guardian (account)**, type the guardian's name, email or phone and click them in the list. Their email and phone show under the name, so two people with the same name can be told apart.",
+        "Fill in the registration details, choose the **Relationship** and tick the consents the guardian gives, then tick that the guardian agreed to the Membership Terms and the waiver.",
+        "Click **Save Child**. The child appears in the list with *Guardian: <name>*.",
+      ],
+      guide: [
+        {
+          target: "members-add-child",
+          title: "Add Child Member",
+          body: "Click **Add Child Member** at the top right.",
+          action: "click",
+        },
+        {
+          target: "family-add-name",
+          title: "Name",
+          body: "Type the child's full name.",
+          missing: "Open **Add Child Member** first.",
+        },
+        {
+          target: "family-add-dob",
+          title: "Date of birth",
+          body: "Pick the birth date. The band (Toddler, Kids, Adult) shows underneath.",
+          missing: "Open **Add Child Member** first.",
+        },
+        {
+          target: "family-add-guardian",
+          title: "Guardian",
+          body: "Type the parent's or guardian's name, email or phone, then click them in the list (or use the arrow keys and Enter). Only adults who finished signing up can be found.",
+          missing: "Open **Add Child Member** first.",
+        },
+        {
+          target: "family-add-save",
+          title: "Save Child",
+          body: "Fill in the rest of the form, then click **Save Child**.",
+          action: "click",
+          commits: true,
+          missing: "Open **Add Child Member** first.",
+        },
+      ],
+      followUps: ["under-16", "child-membership", "needs-attention"],
+    },
+    {
+      id: "needs-attention",
+      question: "What needs attention?",
+      answer: [
+        "**Needs attention** lists what waits on the academy, not on the member:",
+        "- a **guardian link waiting for verification**: a parent added their child in the app;",
+        "- a **package request** waiting for review;",
+        "- a **payment waiting for verification**: the member uploaded a proof;",
+        "- a **belt waiting for verification**: the belt the member picked at sign-up is their belt right away, and stays amber until you confirm it.",
+        "An unpaid invoice or an unfinished sign-up is not here, because the member has to act on those.",
+        "A member with something waiting shows an amber **!** with a number next to their name; hover it to read what. An item shows on everyone it concerns (a guardian link on the parent and on the child), and the **NEEDS ATTENTION** number at the top counts it once.",
+        "Set **Needs attention** above the table (or double-click the number) to see only those members, then open one: a guardian link is decided on the **Family** tab, a payment on the **Payments** tab, a package request in **Payments → Package Requests**, a belt with **Verify belt** (it opens the same window as Promote Belt). To see only the belts to confirm, set **Needs attention** to **Belt waiting for verification**.",
+      ],
+      guide: [
+        {
+          target: "members-attention-filter",
+          title: "Needs attention filter",
+          body: "Choose **Needs attention** to see only members with something waiting on the academy.",
+        },
+        {
+          target: "members-row-attention",
+          title: "The amber mark",
+          body: "How many things wait on this member. Hover it to read them; click the name to open the member.",
+          missing: "Nothing waits on the academy right now, so no row has the mark.",
+        },
+      ],
+      followUps: ["add-child-member", "filter-members"],
+    },
+    {
+      id: "duplicates",
+      question: "Why was a member skipped as a duplicate?",
+      answer: [
+        "Before creating an account the system checks for someone who is already registered. A row is skipped (listed under *Already registered (not imported again)*) when:",
+        "- *Email already registered* / *That email already has an account*",
+        "- *Phone number already registered*",
+        "- *Name + date of birth already registered*",
+        "The same check also catches two identical rows in one import. Search for the member on this page: they are probably already here.",
+      ],
+      guide: [
+        {
+          target: "members-import-duplicates",
+          title: "Duplicates",
+          body: "Each skipped member is listed with the reason.",
+          missing: "This box only appears on the result screen when a row was a duplicate.",
+        },
+      ],
+      followUps: ["find-member"],
+    },
+    {
+      id: "no-add-button",
+      question: "Why don't I see Add Member or Import?",
+      answer: [
+        "Creating a login is for full admins only. A sub-admin (moderator) with access to Members can search, record payments and promote belts, but **+ Add Member** and **Import Legacy Members** are hidden for them.",
+        "Ask an admin to add the member, or the person can sign up on the website themselves.",
+      ],
+      followUps: ["add-member"],
+    },
+    {
+      id: "update-membership",
+      question: "Record a membership payment (activate or renew)",
+      answer: [
+        "The green **+** button on a member's row records a payment and gives the member the package straight away. It works for a first membership and for a renewal.",
+        "If the member's current plan is still valid, the new one starts the day after it ends; otherwise it starts today. You can change the start date.",
+        "A photo of the payment proof is required. The member gets a *Membership Activated!* notification and the payment shows as Completed in **Payments**.",
+      ],
+      steps: [
+        "Find the member and click the green **+** on their row.",
+        "Choose the **Package**. The **Amount** fills in by itself; change it if the member paid a different amount.",
+        "Pick the method, the payment date and the **New Package Start Date**.",
+        "Upload the payment proof photo.",
+        "Click **Update Membership Status**, then **Update Status** to confirm.",
+      ],
+      guide: [
+        {
+          target: "members-row-membership",
+          title: "Update Membership Status",
+          body: "Click the green **+** on the member's row.",
+          action: "click",
+          missing: "There are no members in the list. Scroll the table sideways if the buttons are off screen.",
+        },
+        {
+          target: "members-membership-package",
+          title: "Choose the package",
+          body: "Pick the plan the member paid for. The amount fills in by itself.",
+        },
+        {
+          target: "members-membership-amount",
+          title: "Amount",
+          body: "Change it if the member paid a different amount.",
+        },
+        {
+          target: "members-membership-start",
+          title: "Start date",
+          body: "When the new package starts. It is already set to the right day; change it only if needed.",
+        },
+        {
+          target: "members-membership-proof",
+          title: "Payment proof",
+          body: "Click to upload a photo of the transfer receipt or cash note. It is required.",
+        },
+        {
+          target: "members-membership-submit",
+          title: "Save",
+          body: "Click **Update Membership Status**. It stays grey until a package and a proof photo are chosen.",
+          action: "click",
+        },
+        {
+          target: "members-confirm",
+          title: "Confirm",
+          body: "Check the package and start date in the question, then click **Update Status**.",
+          action: "click",
+          commits: true,
+        },
+      ],
+      followUps: ["child-membership", "status-filter"],
+    },
+    {
+      id: "child-membership",
+      question: "Give a child a membership",
+      answer: [
+        "For a child (a member without their own login), the green **+** opens **GRANT MEMBERSHIP** instead of the payment form. It is greyed out until one of the child's guardian links is *Verified*: point at it to read why, and verify the link on the child's **Family** tab first.",
+        "Choose the **Program**, the **Plan** and the **Start date**, then click **Grant**. If the child already has a membership, granting replaces it.",
+        "Free trials are also given this way. They never appear on the public pricing page.",
+      ],
+      guide: [
+        {
+          target: "members-row-membership",
+          title: "Click the green +",
+          body: "On a child's row, this opens **GRANT MEMBERSHIP**. Greyed out while no guardian link is verified.",
+          action: "click",
+          missing: "There are no members in the list. Set the **Age Group** filter to **Kids** to find the child.",
+        },
+      ],
+      followUps: ["update-membership", "under-16"],
+    },
+    {
+      id: "promote-belt",
+      question: "Promote a member's belt",
+      answer: [
+        "The **↑ circle** button on a member's row opens a small window. The belt in it is already the next step: one more stripe, or the next belt once they have four stripes.",
+        "To skip ahead (for example White 2 Stripes straight to Blue), pick the colour and the stripes yourself. The promotion date is today unless you change it; it cannot be in the future.",
+        "A **higher** belt is a promotion: one entry in the member's belt history and one congratulations notification, however many steps it jumps. A **lower** belt is a correction: the belt is changed, the member is not notified, and no promotion is added to their history. The Activity Log records both.",
+        "A belt marked **Waiting for verification** (the one the member picked at sign-up) opens the same window as **Verify belt**, already set to the belt they hold. Click **Verify belt** to confirm it: no notification and no promotion in their history. Pick another belt to change it. Any belt you save here counts as verified, and the member can no longer change it in their Profile.",
+      ],
+      guide: [
+        {
+          target: "members-row-promote",
+          title: "Promote Belt",
+          body: "Click the circle with the arrow on the member's row.",
+          action: "click",
+          missing: "There are no members in the list. Scroll the table sideways if the buttons are off screen.",
+        },
+        {
+          target: "members-promote-colour",
+          title: "Belt colour",
+          body: "Pick the belt colour. Only the colours of the member's own belt order are listed.",
+          missing: "The window did not open. Click the circle with the arrow on a member's row first.",
+        },
+        {
+          target: "members-promote-stripes",
+          title: "Stripes",
+          body: "Pick the number of stripes, 0 to 4.",
+          missing: "The window did not open. Click the circle with the arrow on a member's row first.",
+        },
+        {
+          target: "members-promote-date",
+          title: "Promotion date",
+          body: "Today by default. Change it to record a grading from an earlier day.",
+          missing: "The window did not open. Click the circle with the arrow on a member's row first.",
+        },
+        {
+          target: "members-promote-save",
+          title: "Save",
+          body: "Read the line above the button, then click **Promote** (or **Save correction** for a lower belt, **Verify belt** for a belt waiting for verification). The button stays grey while the belt is the one they already have, unless it is waiting for verification.",
+          action: "click",
+          commits: true,
+          missing: "The window did not open. Click the circle with the arrow on a member's row first.",
+        },
+      ],
+      followUps: ["belt-rules", "bulk-promote"],
+    },
+    {
+      id: "bulk-promote",
+      question: "Promote several members at once",
+      answer: [
+        "After a grading, tick everyone who passed and promote them together. Each one moves up one step in their own belt order. To move someone further than one step, use the **↑ circle** on their row instead.",
+        "The box in the table's header row ticks every member that matches your filters, on all pages.",
+        "Members already at the highest belt are skipped. At the end you see *Bulk promote completed — Success: … Skipped: …*.",
+      ],
+      steps: [
+        "Tick the box in front of each member.",
+        "Click **Bulk Promote (N)**.",
+        "Check the date (today by default), then click **Bulk Promote** in the window.",
+      ],
+      guide: [
+        {
+          target: "members-select-all",
+          title: "Tick the members",
+          body: "Tick each member's box, or this box to select everyone your filters show.",
+          missing: "The list is still loading. Wait a moment.",
+        },
+        {
+          target: "members-bulk-promote",
+          title: "Bulk Promote",
+          body: "Click **Bulk Promote**. The number is how many members you ticked.",
+          action: "click",
+        },
+        {
+          target: "members-confirm",
+          title: "Confirm",
+          body: "Check the promotion date, then click **Bulk Promote** to promote them all.",
+          action: "click",
+          commits: true,
+        },
+      ],
+      followUps: ["belt-rules", "promote-belt"],
+    },
+    {
+      id: "belt-rules",
+      question: "How is the next belt chosen?",
+      answer: [
+        "Every member moves up inside their own belt order:",
+        "- **Kids** (children and members under 16): White → Grey → Yellow → Orange → Green",
+        "- **Adults** (16 and over): White → Blue → Purple → Brown → Black",
+        "Each belt first gets stripes one by one (up to four), then the next belt.",
+        "Bulk Promote skips a member who is already at the top. On a single member's row you can still pick any belt of their order, including a lower one as a correction.",
+      ],
+      followUps: ["promote-belt"],
+    },
+    {
+      id: "member-missing",
+      question: "Why isn't someone in the list?",
+      answer: [
+        "Check these things:",
+        "- A filter may be on (green border). Click **Reset**.",
+        "- **Coaches, admins and sub-admins are never listed here**, because they are not members. Coaches are managed in **Coaches**, staff in **Access Management**.",
+        "- The person may not have an account yet. Add them with **+ Add Member**, or a child with **+ Add child** on the parent's **Family** tab.",
+        "- The list may be out of date. Click the refresh icon.",
+      ],
+      guide: [
+        {
+          target: "members-reset",
+          title: "Reset the filters",
+          body: "Clears every filter.",
+          missing: "No filter is on, so the person is not hidden by a filter.",
+        },
+        {
+          target: "members-refresh",
+          title: "Refresh",
+          body: "Loads the latest members.",
+        },
+      ],
+      followUps: ["find-member", "add-member", "under-16"],
+    },
+    {
+      id: "delete-member",
+      question: "How do I delete a member?",
+      answer: [
+        "There is no delete button on this page. A member's bookings, payments and belt history are kept as the academy's record.",
+        "To correct a member's details, open their profile and click **Edit Profile**.",
+      ],
+      followUps: ["open-member"],
+    },
+    {
+      id: "export",
+      question: "Download the member list",
+      answer: [
+        "The download icon saves the members you see (after your filters) as a spreadsheet (CSV, opens in Excel) or a PDF.",
+        "The file has the full email and phone number, which the screen partly hides. Keep it safe.",
+        "The icon is grey when no member matches your filters.",
+      ],
+      guide: [
+        {
+          target: "members-export",
+          title: "Download",
+          body: "Click the download icon, then choose CSV or PDF.",
+          action: "click",
+        },
+      ],
+      followUps: ["filter-members"],
+    },
+    {
+      id: "phone-view",
+      question: "Using this page on a phone",
+      answer: [
+        "The table keeps all its columns on a phone too: swipe sideways to see the columns on the right, including the filters above them and the row buttons.",
+        "Tap a row to open the member's profile.",
+      ],
+      followUps: ["open-member", "status-filter"],
+    },
+    {
+      id: "minors-banner",
+      question: "What is the amber \"under-18 accounts need a guardian\" box?",
+      answer: [
+        "It lists accounts that have their own login but belong to someone under 18, with no verified guardian. These usually come from before the age rule existed.",
+        "Click a name to open the account. Contact the family, confirm who the guardian is, and sort out the account according to the academy's policy.",
+        "The box is hidden when there are none.",
+      ],
+      guide: [
+        {
+          target: "members-minors-banner",
+          title: "Under-18 accounts",
+          body: "Each chip is one account and the person's age. Click it to open their page.",
+          missing: "Good news: there are no under-18 accounts without a guardian, so the box is hidden.",
+        },
+      ],
+      followUps: ["under-16", "member-missing"],
+    },
+    {
+      id: "empty-page",
+      question: "The page shows no members",
+      answer: [
+        "- **A filter is on**: the page says *No members found for current filters.* Click **Reset** to clear the filters.",
+        "- **Still loading**: grey bars show while the list loads. Wait a moment or click refresh.",
+        "- **No members yet**: add the first one with **+ Add Member**, or bring in the old list with **Import Legacy Members**.",
+        "**Show me** still works when something is missing: I show a photo of what the button looks like instead.",
+      ],
+      guide: [
+        {
+          target: "members-reset",
+          title: "Reset the filters",
+          body: "Click to clear every filter.",
+          missing: "No filter is on.",
+        },
+        {
+          target: "members-refresh",
+          title: "Refresh",
+          body: "Click to load the latest list.",
+        },
+        {
+          target: "members-add",
+          title: "Add a member",
+          body: "Still empty? Add the first member here.",
+          missing: "Only a full admin sees **+ Add Member**.",
+        },
+      ],
+      followUps: ["member-missing", "add-member", "import-legacy"],
+    },
+    {
+      id: "studio-sheet",
+      question: "How do I import the studio's registration sheet?",
+      answer: [
+        "Download the registration form's answers from Google Forms as an Excel (.xlsx) or CSV file. Then open **Import Legacy Members**, choose the **Studio Sheet** tab and upload the file. The columns are recognised by their names, so you do not need to rename anything.",
+        "No form export? Click **Template (.xlsx)** on the same tab. Fill in its **Members** sheet (one row per person, the header row left as it is) and upload it. The **How to fill** sheet explains each column and the **Example** sheet shows an adult, a parent with a kid, and a kid whose parent does not train — the example is never imported.",
+        "Kids under 18 are added under the account with the **same email** (the form asks for the parent's email and the kid's name). If the parent has no row of their own, their account is made from the *Parent/Guardian Name* column. If the parent already has an account, the kids are added to it.",
+        "The preview shows the file line by line and marks every mistake on its cell: **red** means the row is left out (fix it in the file and upload again), **amber** means it was fixed automatically and the row is still imported. The first column says what each line becomes — an account, a child of which parent, or left out.",
+        "To review it in Excel, click **Download marked file (.xlsx)** (it appears when something is marked). You get your file back with every mistake coloured, a note on each marked cell, a **Will be saved as** column that spells out what each row becomes, a **Mistakes** list that links to each cell, and a **Summary**. Fix the red cells in that file (the dropdowns still work) and upload it again — the extra columns are ignored, and rows imported before are recognised as **Already imported — skipped**, never added twice. The file is made only when you click, and nothing is saved in the system.",
+        "Tick the box if the members agreed to the Membership Terms on the form, then click **Import**.",
+        "Afterwards every new account has a temporary password, shown once. Use **Download sign-in list (.xlsx)** or the WhatsApp button next to each person to send it, and delete the downloaded file once the passwords are sent.",
+      ],
+      followUps: ["add-member", "duplicates"],
+    },
+    {
+      id: "not-ready-to-train",
+      question: "How do I find members who cannot check in yet?",
+      answer: [
+        "Open the **Registration** filter and choose **Not ready to train**. It lists registered members who still miss a signed waiver, an emergency contact or medical info. Open a member to see exactly what is missing and to fill it in. **Registration incomplete** is different: those people have not finished signing up at all.",
+      ],
+      guide: [
+        {
+          target: "members-registration-status-filter",
+          title: "Registration filter",
+          body: "Choose **Not ready to train** to list members who cannot check in yet.",
+        },
+      ],
+    },
+    {
+      id: "registration-filters",
+      question: "How do I find members by area or by how they heard about us?",
+      answer: [
+        "Choose an area in the filter above the **Area** column, a channel in **Heard about us** above the table (Instagram, Friend or family, …), or a class in **Registered for**. **Other area** finds members whose area is not on the list, and **Not filled in** finds members who have not answered. They narrow the list like the other filters; **Reset** clears them all.",
+      ],
+      guide: [
+        {
+          target: "members-registration-filters",
+          title: "Registration filters",
+          body: "Filter by area of residence, how members heard about us, or the class they registered for.",
+        },
+      ],
+    },
+  ],
+};
+
+export default MEMBERS_HELP;

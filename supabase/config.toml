@@ -1,0 +1,28 @@
+project_id = "credence-jiujitsu"
+
+# Local Docker database only (`supabase start`, `supabase db reset`).
+# Never run `supabase config push`: it would overwrite the dashboard's auth settings.
+[db.seed]
+enabled = true
+sql_paths = [
+  "./seed/00-environment.sql",
+]
+
+# Called by the database through pg_net with no Authorization header, never by the app.
+# Keep verify_jwt off for these, otherwise the database's calls are answered with 401.
+[functions.send-push]
+verify_jwt = false
+
+[functions.send-payment-email]
+verify_jwt = false
+
+[functions.send-welcome-email]
+verify_jwt = false
+
+[functions.send-monthly-recap]
+verify_jwt = false
+
+# Called by the public /work-with-us form, signed out: the visitor has no JWT. It checks a
+# Turnstile token and a send limit itself before inserting.
+[functions.submit-partnership-inquiry]
+verify_jwt = false
