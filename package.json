@@ -57,10 +57,17 @@
     "react-dom": "^18.3.1",
     "react-helmet-async": "^2.0.5",
     "react-hook-form": "^7.91.0",
+<<<<<<< HEAD
     "react-router-dom": "^6.30.6",
     "tailwind-merge": "^2.6.1",
     "tailwindcss-animate": "^1.0.7",
     "zod": "^3.25.76"
+=======
+    "react-router-dom": "^7.18.8",
+    "tailwind-merge": "^2.6.1",
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "^4.6.7"
+>>>>>>> ganti-readme
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -79,6 +86,20 @@
     "tailwindcss": "^3.4.17",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.72.1",
+<<<<<<< HEAD
     "vite": "^5.4.19"
+=======
+    "vite": "^7.3.8"
+  },
+  "allowScripts": {
+    "@swc/core@1.13.2": true,
+    "esbuild@0.28.2": true,
+    "core-js": false,
+    "puppeteer": false
+  },
+  "overrides": {
+    "unzipper": "^0.12.5",
+    "uuid": "^11.1.1"
+>>>>>>> ganti-readme
   }
 }
