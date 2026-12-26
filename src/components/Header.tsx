@@ -102,7 +102,7 @@ export default function Header({ previewMode = false }: { previewMode?: boolean 
   // Deliberately NOT keyed on `showDesktopNav`/`navFits`: the morph animates the padding, so a
   // mid-morph measurement fed back into the morph's own condition loops ("Maximum update depth
   // exceeded"). `isDesktopNav` is the breakpoint alone (a media query), never the measurement.
-  const useScrolledStyle = !previewMode && isScrolled && (isHome || !isDesktopNav);
+  const useScrolledStyle = !previewMode && (isHome || !isDesktopNav);
   // Mobile pill: Instagram on the left, the logo centred, the menu button on the right.
   const isMobileBar = !isDesktopNav;
   // Opening the picker on a phone turns the pill back into the full bar: the logo slides
